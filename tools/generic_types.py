@@ -152,3 +152,4 @@ CHAR_TO_DIRECTIONS = {
     "<": Direction.LEFT,
     "v": Direction.DOWN,
 }
+DIRECTIONS_TO_CHAR = {v: k for k, v in CHAR_TO_DIRECTIONS.items()}
