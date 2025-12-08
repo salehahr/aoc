@@ -7,9 +7,10 @@ from queue import PriorityQueue, Queue
 from typing import TYPE_CHECKING, Callable, Iterable
 
 if TYPE_CHECKING:
-    from tools.generic_types import BaseState, Coordinates
+    from tools.generic_types import BaseState
 
     NumericType = int | float
+    Path = list[type(BaseState)]
 
 
 """
@@ -17,19 +18,15 @@ https://www.redblobgames.com/pathfinding/a-star/introduction.html
 """
 
 
-def get_path(xn: BaseState, prev_rc: dict[BaseState, BaseState]):
-    rc, path = xn, []
-
-    while rc in prev_rc:
+def get_path(xn: BaseState, prev_rc: dict[BaseState, BaseState]) -> Path:
+    path = [xn]
+    while rc := prev_rc[path[-1]]:
         path.append(rc)
-        rc = prev_rc[rc]
-
     path.reverse()
-
     return path
 
 
-def bfs(start_rc: Coordinates, end_rc: Coordinates, next_states: Callable):
+def bfs(start_rc: BaseState, end_rc: BaseState, next_states: Callable) -> Path:
     """
     Breadth First Search.
     """
@@ -47,6 +44,8 @@ def bfs(start_rc: Coordinates, end_rc: Coordinates, next_states: Callable):
         for nrc in neighbours:
             to_explore.put(nrc)
             prev_rc[nrc] = rc
+    else:
+        raise RuntimeError("No shortest path found.")
 
 
 def dijkstra(

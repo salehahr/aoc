@@ -1,34 +1,10 @@
 from functools import cache
-from typing import Callable
 
 import numpy as np
 
 from tools import get_array, manhattan_distance, print_ans, print_part
 from tools.generic_types import Coordinates, get_neighbours
-
-
-def get_shortest_path(
-    start: Coordinates, end: Coordinates, next_nodes: Callable
-) -> list[Coordinates]:
-    nodes: list[Coordinates] = [start]
-    seen: set[Coordinates] = set()
-    prevs: dict[Coordinates, Coordinates] = {start: None}
-
-    while nodes:
-        node = nodes.pop()
-        seen.add(node)
-        if node == end:
-            break
-        neighbours = next_nodes(node) - seen
-        nodes += list(neighbours)
-        prevs.update({n: node for n in neighbours})
-
-    path = [end]
-    while prev_node := prevs[path[-1]]:
-        path.append(prev_node)
-    path.reverse()
-
-    return path
+from tools import pathfinding
 
 
 @cache
@@ -59,7 +35,7 @@ def solve(filepath: str, part: int = 1):
     start = Coordinates(*np.argwhere(map_ == "S")[0])
     end = Coordinates(*np.argwhere(map_ == "E")[0])
 
-    path = get_shortest_path(start, end, next_nodes=_get_neighbours_on_path)
+    path = pathfinding.bfs(start, end, next_states=_get_neighbours_on_path)
     path_coords = set(path)
     distances = {p: path.index(p) for p in path}
 
