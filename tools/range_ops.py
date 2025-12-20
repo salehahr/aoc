@@ -11,7 +11,7 @@ def get_overlap(src0: range, src: range):
     elif src.start < src0.start <= src.stop <= src0.stop:  # right intersection
         return range(src0.start, src.stop)
     else:
-        raise NotImplementedError(f"{src0=}, {src=}")
+        return None
 
 
 def r1_inside_r2(r1: range, r2: range):
@@ -28,6 +28,13 @@ def collapse(list_of_ranges: list[range]):
     while idx > 0:
         r1, r2 = list_of_ranges[idx - 1], list_of_ranges[idx]
         if r1.stop == r2.start:
-            list_of_ranges[idx - 1] = range(r1.start, r2.stop)
+            new_range = range(r1.start, r2.stop)
             list_of_ranges.remove(r2)
+            list_of_ranges[idx - 1] = new_range
+        elif get_overlap(r1, r2):
+            min_val = min(r1.start, r2.start)
+            max_val = max(r1.stop, r2.stop)
+            new_range = range(min_val, max_val)
+            list_of_ranges.remove(r2)
+            list_of_ranges[idx - 1] = new_range
         idx -= 1
