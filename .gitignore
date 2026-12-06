@@ -2,7 +2,9 @@
 *pycache*
 *vscode*
 *venv*
+target
 
 *.exe
+*.swp
 *.txt
 input*
