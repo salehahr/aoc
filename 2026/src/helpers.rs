@@ -15,15 +15,15 @@ pub fn read_string(filepath: &str) -> String {
 pub fn read_lines(filepath: &str) -> Vec<String> {
     let contents: String = read_string(filepath);
     contents.lines()
+        .map(|s| s.trim())
+        .filter(|s| !s.is_empty())
         .map(|x| x.to_string())
         .collect::<Vec<String>>()
 }
 
 pub fn read_numbers(filepath: &str) -> Vec<i32> {
-    let contents: Vec<i32> = read_string(filepath)
-                .split("\n")
-                .map(|s| s.trim())
-                .filter(|s| !s.is_empty())
+    let contents: Vec<i32> = read_lines(filepath)
+                .into_iter()
                 .map(|s| s.parse().unwrap())
                 .collect::<Vec<i32>>();
     contents
