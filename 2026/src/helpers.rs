@@ -7,9 +7,20 @@ pub fn build_filepath(filename: &str) -> String {
     data_filepath
 }
 
-pub fn read_numbers(filepath: &str) -> Vec<i32> {
+pub fn read_string(filepath: &str) -> String {
     let contents: String = fs::read_to_string(filepath).expect("Could not read {data_filepath)");
-    let contents: Vec<i32> = contents.trim()
+    contents.trim().to_string()
+}
+
+pub fn read_lines(filepath: &str) -> Vec<String> {
+    let contents: String = read_string(filepath);
+    contents.lines()
+        .map(|x| x.to_string())
+        .collect::<Vec<String>>()
+}
+
+pub fn read_numbers(filepath: &str) -> Vec<i32> {
+    let contents: Vec<i32> = read_string(filepath)
                 .split("\n")
                 .map(|s| s.trim())
                 .filter(|s| !s.is_empty())
