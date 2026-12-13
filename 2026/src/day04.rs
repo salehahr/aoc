@@ -1,4 +1,5 @@
 use crate::helpers;
+
 use std::iter::zip;
 use std::collections::HashSet;
 
@@ -13,10 +14,19 @@ fn match_strings(s1: &String, s2: &String) -> bool {
     true
 }
 
-fn is_smallest_instruction(barcode: &String, comb: &String) -> bool {
-    let mul = barcode.len() as f32 / comb.len() as f32;
-    let rep_comb = comb.repeat(mul.ceil() as usize);
-    match_strings(&rep_comb, barcode)
+fn is_smallest_instruction(barcode: &String, comb: &str, unique_chars: &HashSet<char>) -> bool {
+    if comb.chars().last().unwrap() == '?' {
+        let combs_without_wildcard = &unique_chars.iter()
+            .map(|ch| comb[..comb.len()-1].to_string() + &ch.to_string())
+            .filter(|c| is_smallest_instruction(&barcode, &c, &unique_chars))
+            .collect::<Vec<String>>();
+        !combs_without_wildcard.is_empty()
+    }
+    else {
+        let mul = barcode.len() as f32 / comb.len() as f32;
+        let rep_comb = comb.repeat(mul.ceil() as usize);
+        match_strings(&rep_comb, barcode)
+    }
 }
 
 pub fn solve(data_filepath: &str, part: usize) {
@@ -35,33 +45,20 @@ pub fn solve(data_filepath: &str, part: usize) {
             continue;
         }
 
-        let first_ch = barcode.chars().next().unwrap().to_string();
-        let mut to_explore: Vec<String> = vec!(first_ch);
+        for (pos, _) in barcode.chars().enumerate() {
+            let comb: &str = &barcode[..pos+1];
 
-        while !to_explore.is_empty() {
-            let comb = to_explore.remove(0);
-
-            match comb.chars().last().unwrap() {
-                '?' => {
-                    for next_ch in &unique_chars {
-                        let next_comb = comb[..comb.len()-1].to_string() + &next_ch.to_string();
-                        to_explore.push(next_comb);
-                    }
-                },
-                _ => {
-                    if is_smallest_instruction(&barcode, &comb) {
-                        ans += comb.len();
-                        break;
-                    }
-
-                    let next_ch = &barcode[comb.len()..comb.len()+1];
-                    let next_comb = comb.clone() + &next_ch.to_string();
-                    to_explore.push(next_comb);
-                },
+            if is_smallest_instruction(&barcode, comb, &unique_chars) {
+                ans += comb.len();
+                break;
             }
         }
 
     }
 
-    println!("{ans}");
+    if part == 1 {
+        assert_eq!(ans, 8144)
+    } else {
+        assert_eq!(ans, 1932)
+    }
 }
