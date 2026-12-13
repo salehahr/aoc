@@ -28,4 +28,3 @@ pub fn read_numbers(filepath: &str) -> Vec<i32> {
                 .collect::<Vec<i32>>();
     contents
 }
-

@@ -3,6 +3,7 @@ use crate::helpers;
 use std::iter::zip;
 use std::collections::HashSet;
 
+// Returns true if strings match (takes wildcards into account)
 fn match_strings(s1: &String, s2: &String) -> bool {
     for (a, b) in zip(s1.chars(), s2.chars()) {
         if a == b || a == '?' || b == '?' {
@@ -14,19 +15,33 @@ fn match_strings(s1: &String, s2: &String) -> bool {
     true
 }
 
-fn is_smallest_instruction(barcode: &String, comb: &str, unique_chars: &HashSet<char>) -> bool {
-    if comb.chars().last().unwrap() == '?' {
-        let combs_without_wildcard = &unique_chars.iter()
-            .map(|ch| comb[..comb.len()-1].to_string() + &ch.to_string())
-            .filter(|c| is_smallest_instruction(&barcode, &c, &unique_chars))
-            .collect::<Vec<String>>();
-        !combs_without_wildcard.is_empty()
+// Given a set of `instructions` and the barcode's `unique_chars`,
+// returns a vector of the resulting instructions, with the wildcards replaced.
+// - conditions are stricter for p1: all wildcards are replaced will all possible combinations
+// - conditions are relaxed for p2: only replace the last wildcard
+fn replace_wildcards(instructions: &str, unique_chars: &HashSet<char>, part: usize) -> Vec<String> {
+    let wildcard_pos: usize = instructions.rfind('?').unwrap();
+
+    let inst_start: &str = &instructions[..wildcard_pos];
+    let inst_end: &str = &instructions[wildcard_pos+1..];
+
+    let mut results: Vec<String> = Vec::new();
+    for uch in unique_chars {
+        let new_instructions: String = inst_start.to_string() + &uch.to_string() + &inst_end.to_string();
+        if new_instructions.contains('?') && part == 1 {
+           results.append(&mut replace_wildcards(&new_instructions, unique_chars, part));
+        } else {
+            results.push(new_instructions);
+        }
     }
-    else {
-        let mul = barcode.len() as f32 / comb.len() as f32;
-        let rep_comb = comb.repeat(mul.ceil() as usize);
-        match_strings(&rep_comb, barcode)
-    }
+    results
+}
+
+// Returns true if repetition of `instructions` results in `barcode`.
+fn are_instructions_valid(barcode: &String, instructions: &str) -> bool {
+    let min_repeats = barcode.len() as f32 / instructions.len() as f32;
+    let repeated_instructions = instructions.repeat(min_repeats.ceil() as usize);
+    match_strings(&repeated_instructions, barcode)
 }
 
 pub fn solve(data_filepath: &str, part: usize) {
@@ -45,11 +60,18 @@ pub fn solve(data_filepath: &str, part: usize) {
             continue;
         }
 
-        for (pos, _) in barcode.chars().enumerate() {
-            let comb: &str = &barcode[..pos+1];
+        for pos in 0..barcode.len() {
+            let instructions: &str = &barcode[..pos+1];
 
-            if is_smallest_instruction(&barcode, comb, &unique_chars) {
-                ans += comb.len();
+            if are_instructions_valid(&barcode, instructions) {
+                if instructions.contains('?') {
+                    let complete_instructions = replace_wildcards(instructions, &unique_chars, part);
+                    if !complete_instructions.iter().any(|i| are_instructions_valid(&barcode, &i)) {
+                        continue;
+                    }
+                }
+
+                ans += instructions.len();
                 break;
             }
         }
