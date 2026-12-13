@@ -2,7 +2,7 @@ use std::env;
 
 mod helpers;
 mod map;
-mod day04;
+mod day05;
 
 fn main() {
     let args: Vec<String> = env::args().collect();
@@ -10,5 +10,5 @@ fn main() {
     let part: usize = args[2].parse().unwrap();
     
     let data_filepath: String = helpers::build_filepath(&day);
-    day04::solve(&data_filepath, part);
+    day05::solve(&data_filepath, part);
 }
